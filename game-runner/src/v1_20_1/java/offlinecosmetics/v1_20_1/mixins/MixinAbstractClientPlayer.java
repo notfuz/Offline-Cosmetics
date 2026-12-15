@@ -43,7 +43,11 @@ public abstract class MixinAbstractClientPlayer {
           try {
             var sessionService = mc.getMinecraftSessionService();
             GameProfile gp = sessionService.fillProfileProperties(mc.getUser().getGameProfile(), false);
-            SkinHelper.cacheProfile(name, gp);
+            if (gp != null && gp.getProperties().containsKey("textures")) {
+              SkinHelper.cacheProfile(name, gp);
+            } else {
+              SkinHelper.setProfileLoading(name, false);
+            }
           } catch (Exception e) {
             SkinHelper.setProfileLoading(name, false);
           }

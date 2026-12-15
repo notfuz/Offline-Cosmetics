@@ -33,6 +33,9 @@ public abstract class MixinAbstractClientPlayer extends Player {
   @Unique
   private boolean isProfileLoading = false;
 
+  @Unique
+  private long nextFetchAttemptAt = 0L;
+
   @Inject(method = "getSkin", at = @At("HEAD"), cancellable = true)
   private void onGetSkin(CallbackInfoReturnable<PlayerSkin> cir) {
     if (!OfflineCosmetics.get().configuration().enabled().get()) return;
@@ -63,7 +66,7 @@ public abstract class MixinAbstractClientPlayer extends Player {
         return;
       }
 
-      if (!isProfileLoading) {
+      if (!isProfileLoading && System.currentTimeMillis() >= nextFetchAttemptAt) {
         isProfileLoading = true;
 
         CompletableFuture.runAsync(() -> {
@@ -76,6 +79,7 @@ public abstract class MixinAbstractClientPlayer extends Player {
 
               mc.execute(() -> mc.getSkinManager().getInsecureSkin(filledProfile));
             } else {
+              this.nextFetchAttemptAt = System.currentTimeMillis() + 60_000L;
               isProfileLoading = false;
             }
           } catch (Exception e) {
@@ -83,6 +87,7 @@ public abstract class MixinAbstractClientPlayer extends Player {
             if (addon != null) {
               addon.logger().warn("Could not load the premium profile: " + e);
             }
+            this.nextFetchAttemptAt = System.currentTimeMillis() + 60_000L;
             isProfileLoading = false;
           }
         });

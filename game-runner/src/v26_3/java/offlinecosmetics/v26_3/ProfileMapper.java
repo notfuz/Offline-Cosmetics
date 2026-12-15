@@ -37,10 +37,17 @@ public final class ProfileMapper {
     }
 
     try {
-      Configuration config = configuration();
       User user = user();
-      if (config == null || user == null || user.getName() == null
+      if (user == null || user.getName() == null
           || !user.getName().equalsIgnoreCase(original.name())) {
+        return original;
+      }
+
+      Configuration config = configuration();
+      if (config == null) {
+        // The addon is switched off: forget the UUID of an earlier offline-mode server, so the
+        // local player is looked up under the UUID this server gave it.
+        serverLocalId = null;
         return original;
       }
 

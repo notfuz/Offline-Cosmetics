@@ -58,6 +58,8 @@ public abstract class MixinAbstractClientPlayer extends Player {
             if (result != null) {
               SkinHelper.cacheProfile(name, result.profile());
               mc.execute(() -> mc.getSkinManager().getInsecureSkin(result.profile()));
+            } else {
+              SkinHelper.setProfileLoading(name, false);
             }
           } catch (Exception e) {
             SkinHelper.setProfileLoading(name, false);
